@@ -278,6 +278,11 @@ module Read_port_2d : sig
 
   module type S = Hardcaml.Interface.S with type 'a t = 'a t
 
+  module Specialize (_ : sig
+      val vertical_index_width : int
+      val horizontal_dimension : int
+    end) : S
+
   module Specialize_with_config (_ : Config.S) :
     Hardcaml.Interface.S with type 'a t = 'a t
 end

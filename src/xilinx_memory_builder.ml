@@ -352,15 +352,18 @@ module Read_port_2d = struct
 
   module type S = Hardcaml.Interface.S with type 'a t = 'a t
 
-  module Specialize_with_config (The_config : Config.S) = struct
-    let config = The_config.t
-
+  module Specialize (X : sig
+      val vertical_index_width : int
+      val horizontal_dimension : int
+    end) =
+  struct
     module Pre = struct
       include Pre
 
       let port_names_and_widths =
-        { horizontal_index = "horizontal_index", Config.horizontal_index_width config
-        ; vertical_index = "vertical_index", Config.vertical_index_width config
+        { horizontal_index =
+            "horizontal_index", Int.max 1 (Int.ceil_log2 X.horizontal_dimension)
+        ; vertical_index = "vertical_index", X.vertical_index_width
         ; enable = port_names_and_widths.enable
         }
       ;;
@@ -369,6 +372,11 @@ module Read_port_2d = struct
     include Pre
     include Hardcaml.Interface.Make (Pre)
   end
+
+  module Specialize_with_config (The_config : Config.S) = Specialize (struct
+      let vertical_index_width = Config.vertical_index_width The_config.t
+      let horizontal_dimension = Config.horizontal_dimension The_config.t
+    end)
 end
 
 module type Widths_2d = sig
